@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Décompte – Inscriptions Camp 2026</title>
+
+  <style>
+    :root{
+      /* Mets ton image de fond dans le repo et appelle-la bg.jpg */
+      --bg: url("./bg.jpg");
+      --glass: rgba(12, 14, 20, .52);
+      --stroke: rgba(255,255,255,.18);
+      --text: #ffffff;
+      --accent: #ffd36e;
+    }
+
+    *{ box-sizing:border-box; }
+    html, body { height:100%; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--text);
+      display:grid;
+      place-items:center;
+      background: #0b0d12;
+    }
+
+    /* Zone bannière 1200x600 (responsive, garde le ratio) */
+    .banner{
+      width: min(1200px, 100vw);
+      aspect-ratio: 2 / 1; /* 1200 / 600 */
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: 0 18px 60px rgba(0,0,0,.55);
+      background:
+        radial-gradient(1000px 520px at 50% 35%, rgba(0,0,0,.18), rgba(0,0,0,.62)),
+        var(--bg) center/cover no-repeat;
+    }
+
+    /* léger voile pour lisibilité */
+    .overlay{
+      position:absolute;
+      inset:0;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.55));
+      pointer-events:none;
+    }
+
+    /* Contenu centré */
+    .content{
+      position:absolute;
+      inset:0;
+      display:grid;
+      place-items:center;
+      padding: clamp(14px, 2.2vw, 28px);
+    }
+
+    .panel{
+      width: min(980px, 92%);
+      text-align:center;
+      background: linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,.52));
+      border: 1px solid var(--stroke);
+      border-radius: 22px;
+      padding: clamp(14px, 2.2vw, 22px);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 18px 55px rgba(0,0,0,.45);
+    }
+
+    .topline{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    /* Optionnel : logo en haut à gauche du panneau */
+    .logo{
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 22px rgba(0,0,0,.45));
+      display:none; /* passe à block si tu ajoutes logo.png */
+    }
+
+    .title{
+      margin:0;
+      font-weight: 900;
+      letter-spacing: .8px;
+      font-size: clamp(20px, 2.7vw, 36px);
+      text-transform: uppercase;
+      text-shadow: 0 10px 28px rgba(0,0,0,.55);
+    }
+
+    .subtitle{
+      margin: 6px 0 0;
+      font-size: clamp(14px, 1.6vw, 18px);
+      font-weight: 800;
+      color: var(--accent);
+      text-shadow: 0 10px 24px rgba(0,0,0,.45);
+    }
+
+    .meta{
+      margin: 10px 0 14px;
+      font-size: clamp(12px, 1.35vw, 14px);
+      opacity: .95;
+    }
+    .meta strong{ color: var(--accent); }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(5, minmax(110px, 1fr));
+      gap: clamp(8px, 1.2vw, 14px);
+      align-items:stretch;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 860px){
+      .grid{ grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 520px){
+      .grid{ grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .unit{
+      border-radius: 18px;
+      background: rgba(0,0,0,.34);
+      border: 1px solid rgba(255,255,255,.14);
+      padding: 12px 12px 10px;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.08),
+        0 16px 35px rgba(0,0,0,.35);
+    }
+
+    .label{
+      text-align:center;
+      font-weight: 800;
+      letter-spacing:.6px;
+      font-size: 11px;
+      opacity:.92;
+      text-transform: uppercase;
+      margin-top: 10px;
+    }
+
+    /* Flip 3D */
+    .flip{
+      position:relative;
+      height: 82px;
+      border-radius: 16px;
+      perspective: 1000px;
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
+      border: 1px solid rgba(255,255,255,.12);
+    }
+
+    .card{
+      width:100%;
+      height:100%;
+      position:absolute;
+      transform-style:preserve-3d;
+      transition: transform 650ms cubic-bezier(.2,.8,.2,1);
+    }
+
+    .face{
+      position:absolute;
+      inset:0;
+      display:grid;
+      place-items:center;
+      backface-visibility:hidden;
+      font-size: 40px;
+      font-weight: 950;
+      letter-spacing: 1px;
+      text-shadow: 0 10px 25px rgba(0,0,0,.45);
+    }
+
+    .front{ transform: rotateX(0deg); }
+    .back { transform: rotateX(180deg); }
+
+    .card.flip-now{ transform: rotateX(-180deg); }
+
+    .status{
+      margin-top: 12px;
+      display:inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.34);
+      border: 1px solid rgba(255,255,255,.14);
+      font-size: 12px;
+      opacity: .95;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="banner" role="img" aria-label="Décompte ouverture des inscriptions">
+    <div class="overlay"></div>
+
+    <div class="content">
+      <div class="panel">
+
+        <div class="topline">
+          <!-- Optionnel : si tu ajoutes logo.png dans le repo, enlève display:none via JS plus bas -->
+          <img class="logo" src="./logo.png" alt="Logo Camp" />
+          <div>
+            <h1 class="title">Les Secrets du Royaume</h1>
+            <div class="subtitle">Camp 2026</div>
+          </div>
+        </div>
+
+        <div class="meta">
+          Ouverture des inscriptions : <strong>Lundi 13 avril 2026 • 13h00</strong>
+        </div>
+
+        <div class="grid">
+          <div class="unit">
+            <div class="flip"><div class="card" id="card-months">
+              <div class="face front" id="front-months">00</div>
+              <div class="face back"  id="back-months">00</div>
+            </div></div>
+            <div class="label">Mois</div>
+          </div>
+
+          <div class="unit">
+            <div class="flip"><div class="card" id="card-days">
+              <div class="face front" id="front-days">00</div>
+              <div class="face back"  id="back-days">00</div>
+            </div></div>
+            <div class="label">Jours</div>
+          </div>
+
+          <div class="unit">
+            <div class="flip"><div class="card" id="card-hours">
+              <div class="face front" id="front-hours">00</div>
+              <div class="face back"  id="back-hours">00</div>
+            </div></div>
+            <div class="label">Heures</div>
+          </div>
+
+          <div class="unit">
+            <div class="flip"><div class="card" id="card-minutes">
+              <div class="face front" id="front-minutes">00</div>
+              <div class="face back"  id="back-minutes">00</div>
+            </div></div>
+            <div class="label">Minutes</div>
+          </div>
+
+          <div class="unit">
+            <div class="flip"><div class="card" id="card-seconds">
+              <div class="face front" id="front-seconds">00</div>
+              <div class="face back"  id="back-seconds">00</div>
+            </div></div>
+            <div class="label">Secondes</div>
+          </div>
+        </div>
+
+        <div class="status" id="status">⏳ Décompte en cours…</div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ✅ Cible : Lundi 13 avril 2026 à 13:00 (heure locale du visiteur)
+    const target = new Date(2026, 3, 13, 13, 0, 0); // mois=3 => avril
+
+    // Si tu ajoutes logo.png, dé-commente la ligne suivante :
+    // document.querySelector(".logo").style.display = "block";
+
+    const pad2 = (n) => String(n).padStart(2, "0");
+
+    const parts = ["months","days","hours","minutes","seconds"].reduce((acc,k)=>{
+      acc[k] = {
+        card:  document.getElementById(`card-${k}`),
+        front: document.getElementById(`front-${k}`),
+        back:  document.getElementById(`back-${k}`)
+      };
+      return acc;
+    }, {});
+
+    const last = { months:null, days:null, hours:null, minutes:null, seconds:null };
+
+    // Mois = approximation simple (jours / 30) pour un rendu “simple et lisible”
+    function compute(){
+      const now = new Date();
+      let diff = target - now;
+
+      if (diff <= 0){
+        return { months:0, days:0, hours:0, minutes:0, seconds:0, done:true };
+      }
+
+      const totalSeconds = Math.floor(diff / 1000);
+      const totalDays = Math.floor(totalSeconds / 86400);
+
+      const months = Math.floor(totalDays / 30);
+      const days = totalDays % 30;
+
+      const remAfterDays = totalSeconds - totalDays * 86400;
+      const hours = Math.floor(remAfterDays / 3600);
+
+      const remAfterHours = remAfterDays - hours * 3600;
+      const minutes = Math.floor(remAfterHours / 60);
+      const seconds = remAfterHours - minutes * 60;
+
+      return { months, days, hours, minutes, seconds, done:false };
+    }
+
+    function flipTo(key, value){
+      const v = pad2(value);
+      if (last[key] === v) return;
+
+      const { card, front, back } = parts[key];
+      back.textContent = v;
+
+      card.classList.remove("flip-now");
+      void card.offsetWidth; // reflow
+      card.classList.add("flip-now");
+
+      setTimeout(()=>{ front.textContent = v; }, 360);
+      setTimeout(()=>{ card.classList.remove("flip-now"); }, 700);
+
+      last[key] = v;
+    }
+
+    function tick(){
+      const v = compute();
+      flipTo("months", v.months);
+      flipTo("days", v.days);
+      flipTo("hours", v.hours);
+      flipTo("minutes", v.minutes);
+      flipTo("seconds", v.seconds);
+
+      const status = document.getElementById("status");
+      if (v.done){
+        status.textContent = "✅ Inscriptions ouvertes !";
+      }
+    }
+
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>
